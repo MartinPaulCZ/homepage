@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Domů</title>
+<style>
+  :root{
+    --bg:#0e1116; --panel:#161b22; --line:#242b35; --cell:#1b222c;
+    --text:#e6e9ee; --muted:#8b95a3;
+    --clock:#7cc4ff;   /* jediná barva hodin */
+    --cz:#ff5d6c;      /* české svátky */
+    --us:#5aa2ff;      /* americké svátky */
+    --accent:#ffb86b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{font-size:16px}                         /* přepisuje JS podle velikosti okna */
+  html,body{height:100%;background:var(--bg);color:var(--text);
+    font-family:Inter,"Segoe UI",system-ui,sans-serif}
+  html{overflow:hidden}
+  body{overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+  body::-webkit-scrollbar{display:none}
+  #board{position:relative;min-height:100vh}
+  .ready .widget{transition:left .25s ease,top .25s ease}
+  .widget.dragging{transition:none!important}
+
+  /* ---------- společný vzhled widgetu ---------- */
+  .widget{position:absolute;width:29rem;background:var(--panel);border:1px solid var(--line);
+    border-radius:1rem;padding:1.2rem;overflow:hidden;container-type:inline-size;
+    box-shadow:0 .4rem 1.2rem #0006;font-size:1rem;user-select:none}
+  .widget.dragging{box-shadow:0 1rem 2.5rem #000b;border-color:var(--muted);z-index:1000}
+  .grip{position:absolute;top:.45rem;left:.45rem;width:1.7rem;height:1.7rem;border-radius:.4rem;
+    display:grid;place-items:center;cursor:grab;touch-action:none;z-index:5;opacity:.4;color:var(--muted);transition:opacity .4s}
+  .grip i{display:block;width:.8rem;height:1.2rem;
+    background:radial-gradient(circle,currentColor .09rem,transparent .12rem) 0 0/.4rem .4rem}
+  .grip:hover{opacity:1;background:#ffffff14}
+  .dragging .grip{cursor:grabbing;opacity:1}
+  body.idle .grip,body.idle #tools{opacity:0}
+  h2{font-size:.72rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-weight:600;
+    margin:0 0 .7rem 1.7rem;line-height:1.7rem;height:1.2rem}
+  h2.sub{margin-left:0;margin-top:.8rem;height:auto;line-height:1.2;margin-bottom:.5rem}
+  .pill{display:inline-block;font-size:.65rem;font-weight:700;letter-spacing:.06em;padding:.08rem .45rem;
+    border-radius:99px;color:#0e1116;vertical-align:middle}
+  .pill.cz{background:var(--cz)} .pill.us{background:var(--us)}
+  .err{color:var(--muted);font-size:.85rem}
+
+  /* ---------- 1) HODINY ---------- */
+  .clock{display:flex;flex-direction:column;justify-content:center;align-items:center;color:var(--clock);text-align:center}
+  #time{font-size:19cqw;font-weight:200;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+  #time .sec{font-size:.5em;letter-spacing:0}
+  #date{font-size:4.6cqw;margin-top:.7rem;font-weight:300}
+  #date b{font-weight:600;text-transform:capitalize}
+
+  /* ---------- 2) SVÁTKY ---------- */
+  #nameToday{font-size:2.5rem;font-weight:600;line-height:1.1;margin-left:.05rem}
+  #nameTomorrow{font-size:.85rem;color:var(--muted);margin-top:.25rem}
+  .upcoming{font-size:.8rem;display:flex;flex-direction:column;gap:.35rem}
+  .upcoming div{display:flex;gap:.5rem;align-items:center;white-space:nowrap}
+  .upcoming .d{color:var(--muted);font-variant-numeric:tabular-nums}
+  .upcoming .n{overflow:hidden;text-overflow:ellipsis}
+  .alert{display:none;padding:.55rem .8rem;border-radius:.6rem;font-size:.95rem;font-weight:700;line-height:1.25;
+    margin:0 0 .7rem;color:#fff;animation:glow 2.2s ease-in-out infinite}
+  .alert.cz{background:var(--cz);--g:var(--cz)}
+  .alert.us{background:var(--us);--g:var(--us)}
+  .alert.both{background:linear-gradient(90deg,var(--cz),var(--us));--g:var(--cz)}
+  .widget.holiday{border-color:var(--g,var(--cz))}
+  @keyframes glow{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 1.2rem .2rem var(--g)}}
+
+  /* ---------- 3) KALENDÁŘ ---------- */
+  .cal{display:flex;flex-direction:column}
+  .cal .head{display:flex;justify-content:space-between;align-items:center;margin:0 0 .5rem 1.7rem}
+  .cal .head b{font-size:1.1rem;font-weight:600;text-transform:capitalize;cursor:pointer;flex:1;text-align:center}
+  .cal .head button{background:none;border:1px solid var(--line);color:var(--muted);border-radius:.4rem;
+    width:1.7rem;height:1.7rem;font-size:1rem;cursor:pointer;line-height:1}
+  .cal .head button+b{margin:0 .3rem} .cal .head b+button{margin-left:.3rem}
+  .cal .head button:hover{color:var(--text);border-color:var(--muted)}
+  .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:.28rem}
+  .dow{font-size:.65rem;color:var(--muted);text-align:center;padding-bottom:.15rem}
+  .day{height:3.1rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.22rem;
+    border-radius:.45rem;font-size:.95rem;line-height:1;background:var(--cell);cursor:default}
+  .day.other{opacity:.3}
+  .day.we{color:#c9a2a8}
+  .day.today{background:var(--clock);color:#0e1116;font-weight:700}
+  .day.cz{box-shadow:inset 0 0 0 .14rem var(--cz)}
+  .day.us{box-shadow:inset 0 0 0 .14rem var(--us)}
+  .day.cz.us{box-shadow:inset 0 0 0 .14rem var(--cz),inset 0 0 0 .28rem var(--us)}
+  .day .dots{display:flex;gap:.2rem;height:.4rem}
+  .day .dots i{width:.4rem;height:.4rem;border-radius:50%;box-shadow:0 0 0 .05rem #0e1116}
+  .day .dots .c{background:var(--cz)} .day .dots .u{background:var(--us)}
+  .day:hover{outline:.1rem solid var(--muted)}
+  .legend{display:flex;gap:1rem;margin-top:auto;padding-top:.5rem;font-size:.7rem;color:var(--muted)}
+  #tip{position:fixed;z-index:2000;pointer-events:none;background:#0b0e13;border:1px solid var(--muted);
+    border-radius:.6rem;padding:.6rem .8rem;font-size:.9rem;line-height:1.55;display:none;max-width:22rem}
+  #tip .t{color:var(--muted);font-size:.75rem;margin-bottom:.15rem}
+
+  /* ---------- 4) POČASÍ ---------- */
+  .w{display:flex;flex-direction:column}
+  .w .row{display:flex;align-items:center;gap:1rem}
+  .w .ico{font-size:3.4rem;line-height:1}
+  .w .temp{font-size:3.6rem;font-weight:300;line-height:1}
+  .w .desc{font-size:.95rem;color:var(--muted)}
+  .w .meta{font-size:.8rem;color:var(--muted);margin:.6rem 0;line-height:1.55}
+  .w .days{display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted);
+    border-top:1px solid var(--line);padding-top:.6rem;margin-top:auto}
+  .w .days div{text-align:center}
+  .w .days b{display:block;color:var(--text);font-weight:500}
+
+  /* ---------- Trhy ---------- */
+  .markets{padding:1.9rem .5rem .4rem}
+  .markets .tradingview-widget-container{height:5rem}
+
+  /* ---------- Zprávy ---------- */
+  .feed .item{display:flex;gap:.6rem;padding:.3rem 0;border-top:1px solid var(--line);font-size:.8rem;line-height:1.25}
+  .feed .item:first-of-type{border-top:0}
+  .feed .item time{flex:0 0 2.4rem;color:var(--muted);font-size:.7rem;padding-top:.08rem;font-variant-numeric:tabular-nums}
+  .feed .item a{color:var(--text);text-decoration:none;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .feed h2 span{color:var(--accent)}
+  .feed .item a:hover{text-decoration:underline}
+
+  /* ---------- Nástroje v rohu ---------- */
+  #tools{position:fixed;right:.6rem;bottom:.5rem;z-index:3000;font-size:.7rem;color:var(--muted);
+    display:flex;gap:.8rem;align-items:center;transition:opacity .4s}
+  #tools button{background:none;border:1px solid var(--line);color:var(--muted);border-radius:.4rem;padding:.2rem .6rem;cursor:pointer;font-size:.7rem}
+  #tools button:hover{color:var(--text);border-color:var(--muted)}
+  #status b.ok{color:#6fd08c} #status b.warn{color:var(--accent)} #status b.bad{color:var(--cz)}
+</style>
+</head>
+<body>
+<main id="board">
+
+  <section class="widget clock" data-id="clock" data-h="13">
+    <div class="grip" title="Přesunout"><i></i></div>
+    <div id="time">00:00<span class="sec">:00</span></div>
+    <div id="date"></div>
+  </section>
+
+  <section class="widget" data-id="names" data-h="18" id="namesW">
+    <div class="grip" title="Přesunout"><i></i></div>
+    <h2>Dnes má svátek</h2>
+    <div class="alert" id="alert"></div>
+    <div id="nameToday">…</div>
+    <div id="nameTomorrow"></div>
+    <h2 class="sub">Nejbližší svátky</h2>
+    <div class="upcoming" id="upcoming"></div>
+  </section>
+
+  <section class="widget cal" data-id="calendar" data-h="29">
+    <div class="grip" title="Přesunout"><i></i></div>
+    <div class="head">
+      <button id="prev" aria-label="Předchozí měsíc">‹</button>
+      <b id="calTitle"></b>
+      <button id="next" aria-label="Další měsíc">›</button>
+    </div>
+    <div class="grid" id="calGrid"></div>
+    <div class="legend">
+      <span><span class="pill cz">ČR</span> svátek</span>
+      <span><span class="pill us">USA</span> svátek</span>
+    </div>
+  </section>
+
+  <section class="widget w" data-id="weather0" data-h="15" data-place="0"><div class="grip" title="Přesunout"><i></i></div><div class="wbody"></div></section>
+  <section class="widget w" data-id="weather1" data-h="15" data-place="1"><div class="grip" title="Přesunout"><i></i></div><div class="wbody"></div></section>
+
+  <section class="widget markets" data-id="markets" data-h="8">
+    <div class="grip" title="Přesunout"><i></i></div>
+    <div class="tradingview-widget-container">
+      <div class="tradingview-widget-container__widget"></div>
+      <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js" async>
+      {
+        "symbols":[
+          {"proName":"FOREXCOM:SPXUSD","title":"S&P 500"},
+          {"proName":"NASDAQ:NDX","title":"Nasdaq 100"},
+          {"proName":"NASDAQ:NVDA","title":"NVIDIA"},
+          {"proName":"NASDAQ:AAPL","title":"Apple"},
+          {"proName":"BITSTAMP:BTCUSD","title":"Bitcoin"},
+          {"proName":"FX_IDC:EURCZK","title":"EUR/CZK"}
+        ],
+        "colorTheme":"dark","isTransparent":true,"displayMode":"adaptive","locale":"cs"
+      }
+      </script>
+    </div>
+  </section>
+
+  <section class="widget feed" data-id="news0" data-h="16" data-feed="0"><div class="grip" title="Přesunout"><i></i></div><h2></h2><div class="body"></div></section>
+  <section class="widget feed" data-id="news1" data-h="16" data-feed="1"><div class="grip" title="Přesunout"><i></i></div><h2></h2><div class="body"></div></section>
+  <section class="widget feed" data-id="news2" data-h="16" data-feed="2"><div class="grip" title="Přesunout"><i></i></div><h2></h2><div class="body"></div></section>
+
+</main>
+
+<div id="tip"></div>
+<div id="tools"><span id="status"></span><button id="reset" title="Vrátit widgety na výchozí místa">⟲ rozložení</button></div>
+
+<script>
+/* ======================= NASTAVENÍ ======================= */
+const FEEDS = [
+  {name:"ČT24",        url:"https://ct24.ceskatelevize.cz/rss/hlavni-zpravy", count:4},
+  {name:"iROZHLAS",    url:"https://www.irozhlas.cz/rss/irozhlas",            count:4},
+  {name:"Hacker News", url:"https://hnrss.org/frontpage?points=150",          count:4},
+];
+const PLACES = [
+  {name:"Přímětice u Znojma", lat:48.881, lon:16.036},
+  {name:"Vodice, Chorvatsko", lat:43.761, lon:15.783},
+];
+const NEWS_REFRESH_MIN    = 60;
+const WEATHER_REFRESH_MIN = 30;
+/* ========================================================= */
+
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2,"0");
+const ymd = d => d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const addDays = (d,n) => new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const store = {
+  get(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } },
+  set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} },
+  del(k){ try{ localStorage.removeItem(k); }catch(e){} }
+};
+
+/* ==================== ROZLOŽENÍ A PŘESOUVÁNÍ WIDGETŮ ====================
+   Widgety jsou řazené do sloupců (jako ikony na mobilu). Když jeden přetáhneš,
+   ostatní se samy odsunou a znovu poskládají. Počet sloupců závisí na velikosti okna. */
+const board = $("board");
+const widgets = [...document.querySelectorAll(".widget")];
+const byId = Object.fromEntries(widgets.map(e=>[e.dataset.id,e]));
+const allIds = widgets.map(e=>e.dataset.id);
+const H = id => +byId[id].dataset.h;                 // výška widgetu v rem
+let zTop = 10, model = null;                          // model = pole sloupců, každý je pole id
+
+const remPx = () => parseFloat(getComputedStyle(document.documentElement).fontSize);
+function fit(){   // vše je v rem → jedno měřítko pro libovolný monitor
+  document.documentElement.style.fontSize = Math.max(10, Math.min(innerWidth/66, innerHeight/58)) + "px";
+}
+function geom(){
+  const r = remPx(), g = r, w = 29*r;
+  const cols = Math.max(1, Math.floor((innerWidth-g)/(w+g)));
+  const left0 = Math.max(g, (innerWidth-(cols*(w+g)-g))/2);
+  return {r,g,w,cols,left0};
+}
+const lkey = cols => "hp.layout.v2."+cols+"c";
+
+function masonry(order, cols){                        // každý další widget do nejkratšího sloupce
+  const m = Array.from({length:cols},()=>[]), hs = Array(cols).fill(0);
+  order.forEach(id=>{ const c = hs.indexOf(Math.min(...hs)); m[c].push(id); hs[c] += H(id)+1; });
+  return m;
+}
+function visualOrder(m){                              // pořadí „po řádcích" – zachová přibližné rozložení při změně počtu sloupců
+  const items = [];
+  m.forEach((col,ci)=>{ let y=0; col.forEach(id=>{ items.push({id,y,ci}); y += H(id)+1; }); });
+  return items.sort((a,b)=>a.y-b.y||a.ci-b.ci).map(i=>i.id);
+}
+function loadModel(){
+  const {cols} = geom(), saved = store.get(lkey(cols));
+  if(saved && saved.length===cols){
+    const m = saved.map(c=>c.filter(id=>byId[id]));
+    const seen = new Set(m.flat());
+    allIds.filter(id=>!seen.has(id)).forEach(id=>{      // nový widget, který v uloženém rozložení ještě nebyl
+      const hs = m.map(c=>c.reduce((a,i)=>a+H(i)+1,0)); m[hs.indexOf(Math.min(...hs))].push(id);
+    });
+    return m;
+  }
+  return masonry(model ? visualOrder(model) : allIds, cols);
+}
+function positions(m){
+  const {r,g,w,left0} = geom(), pos = {};
+  m.forEach((col,ci)=>{ let y = g; col.forEach(id=>{ pos[id] = {x:left0+ci*(w+g), y}; y += (H(id)+1)*r; }); });
+  return pos;
+}
+function paint(m, skipId){
+  const pos = positions(m), {r,g} = geom();
+  let bottom = 0;
+  for(const id in pos){
+    bottom = Math.max(bottom, pos[id].y + H(id)*r);
+    if(id===skipId) continue;
+    byId[id].style.left = pos[id].x+"px"; byId[id].style.top = pos[id].y+"px";
+  }
+  board.style.height = Math.max(innerHeight, bottom+g)+"px";
+}
+function setupDrag(){
+  widgets.forEach(el=>{
+    el.style.height = el.dataset.h+"rem";
+    const grip = el.querySelector(".grip"), id = el.dataset.id;
+    grip.addEventListener("pointerdown", e=>{
+      e.preventDefault();
+      grip.setPointerCapture(e.pointerId);
+      const ox = e.pageX-el.offsetLeft, oy = e.pageY-el.offsetTop;
+      const base = model.map(c=>c.filter(i=>i!==id));     // rozložení bez přetahovaného widgetu
+      let cand = model;
+      el.classList.add("dragging"); el.style.zIndex = ++zTop;
+      const move = ev=>{
+        const x = ev.pageX-ox, y = ev.pageY-oy, {r,g,w,cols,left0} = geom();
+        el.style.left = x+"px"; el.style.top = y+"px";
+        const ci = Math.min(cols-1, Math.max(0, Math.floor((x+w/2-left0+g/2)/(w+g))));
+        let idx = 0, yy = g;
+        for(const oid of base[ci]){ const hh=(H(oid)+1)*r; if(ev.pageY > yy+hh/2) idx++; yy += hh; }
+        cand = base.map(c=>c.slice()); cand[ci].splice(idx,0,id);
+        paint(cand, id);                                  // ostatní se odsunou a uvolní místo
+      };
+      const up = ()=>{
+        grip.removeEventListener("pointermove",move);
+        grip.removeEventListener("pointerup",up);
+        grip.removeEventListener("pointercancel",up);
+        model = cand; el.classList.remove("dragging");
+        paint(model);                                     // přetažený widget „zaskočí" na své místo
+        store.set(lkey(geom().cols), model);
+      };
+      grip.addEventListener("pointermove",move);
+      grip.addEventListener("pointerup",up);
+      grip.addEventListener("pointercancel",up);
+    });
+  });
+  $("reset").onclick = ()=>{ store.del(lkey(geom().cols)); model = masonry(allIds, geom().cols); paint(model); };
+  let rt; addEventListener("resize", ()=>{ clearTimeout(rt); rt=setTimeout(()=>{ fit(); model = loadModel(); paint(model); },150); });
+  // ovládací prvky se po pár vteřinách bez pohybu myši schovají
+  let it; const wake = ()=>{ document.body.classList.remove("idle"); clearTimeout(it); it=setTimeout(()=>document.body.classList.add("idle"),4000); };
+  addEventListener("mousemove",wake); addEventListener("pointerdown",wake); wake();
+}
+
+/* ==================== HODINY ==================== */
+function tick(){
+  const d = new Date();
+  $("time").innerHTML = pad(d.getHours())+":"+pad(d.getMinutes())+'<span class="sec">:'+pad(d.getSeconds())+"</span>";
+  $("date").innerHTML = "<b>"+d.toLocaleDateString("cs-CZ",{weekday:"long"})+"</b> · "+
+    d.toLocaleDateString("cs-CZ",{day:"numeric",month:"long",year:"numeric"});
+}
+
+/* ==================== DATA: svátky a jmeniny z internetu ==================== */
+const status = {cz:"…", us:"…", nameday:"…"};
+function renderStatus(){
+  const cls = s => s==="ok" ? "ok" : (s==="…" ? "" : (s==="calc"||s==="stale" ? "warn" : "bad"));
+  const txt = {ok:"✓", err:"✗", stale:"z cache", calc:"náhradní výpočet","…":"…"};
+  $("status").innerHTML =
+    `jmeniny: <b class="${cls(status.nameday)}">${txt[status.nameday]}</b> · svátky ČR: <b class="${cls(status.cz)}">${txt[status.cz]}</b> · svátky USA: <b class="${cls(status.us)}">${txt[status.us]}</b>`;
+}
+
+/* --- svatkyapi.cz: jmeniny + státní svátky ČR po dnech (CORS povoleno, limit 60 dotazů/min) --- */
+const CZ_HOSTS = ["https://svatkyapi.cz","https://svatkyapi.netlify.app"];
+let czCache = store.get("hp.cz.v1") || {};
+const czFresh = ds => czCache[ds] && Date.now()-czCache[ds].t < 7*864e5;
+async function czJson(path){
+  for(const h of CZ_HOSTS){
+    try{ const r = await fetch(h+path); if(r.ok) return await r.json(); }catch(e){}
+  }
+  throw new Error("svatkyapi nedostupné");
+}
+const czNorm = o => ({name:o.name||"", h:!!o.isHoliday, hn:o.holidayName||"", t:Date.now()});
+async function loadCz(from, days){
+  const need = [];
+  for(let i=0;i<days;i++){ const ds = ymd(addDays(from,i)); if(!czFresh(ds)) need.push(ds); }
+  if(!need.length){ status.nameday = status.nameday==="…" ? "ok" : status.nameday; return; }
+  try{
+    const span = Math.round((new Date(need[need.length-1]) - new Date(need[0]))/864e5)+1;
+    const j = await czJson(`/api/day/${need[0]}/interval/${span}`);
+    const arr = Array.isArray(j) ? j : (Object.values(j||{}).find(Array.isArray) || []);
+    arr.forEach(o=>{ if(o && o.date) czCache[o.date] = czNorm(o); });
+  }catch(e){ console.warn("svatkyapi interval:", e.message); }
+  // co se nepodařilo hromadně, dotáhnout po jednom (nejvýš 10 dní, kvůli limitu API)
+  for(const ds of need.filter(d=>!czFresh(d)).slice(0,10)){
+    try{ czCache[ds] = czNorm(await czJson("/api/day/"+ds)); }catch(e){ break; }
+  }
+  store.set("hp.cz.v1", czCache);
+  const ok = need.some(d=>czFresh(d));
+  status.nameday = ok ? "ok" : (czCache[ymd(new Date())] ? "stale" : "err");
+}
+const czInfo = d => czCache[ymd(d)] || null;
+
+/* --- Nager.Date: veřejné svátky ČR a USA po letech (CORS povoleno) --- */
+const nager = {CZ:{}, US:{}};
+function usFallback(y){      // jen když Nager.Date vůbec neodpovídá: federální svátky USA
+  const nth=(m,wd,n)=>{ const f=new Date(y,m,1); return new Date(y,m,1+(wd-f.getDay()+7)%7+(n-1)*7); };
+  const last=(m,wd)=>{ const l=new Date(y,m+1,0); return new Date(y,m,l.getDate()-(l.getDay()-wd+7)%7); };
+  return [[new Date(y,0,1),"New Year's Day"],[nth(0,1,3),"Martin Luther King Jr. Day"],[nth(1,1,3),"Washington's Birthday"],
+    [last(4,1),"Memorial Day"],[new Date(y,5,19),"Juneteenth"],[new Date(y,6,4),"Independence Day"],
+    [nth(8,1,1),"Labor Day"],[nth(9,1,2),"Columbus Day"],[new Date(y,10,11),"Veterans Day"],
+    [nth(10,4,4),"Thanksgiving Day"],[new Date(y,11,25),"Christmas Day"]]
+    .map(([d,name])=>({date:ymd(d),name,localName:name,global:true}));
+}
+async function loadNager(cc,y){
+  const k = `hp.nager.v1.${cc}.${y}`, c = store.get(k);
+  let list = null, st = "err";
+  if(c && Date.now()-c.t < 14*864e5){ list = c.v; st = "ok"; }
+  else{
+    try{
+      const r = await fetch(`https://date.nager.at/api/v3/PublicHolidays/${y}/${cc}`);
+      if(!r.ok) throw new Error(r.status);
+      list = await r.json(); store.set(k,{t:Date.now(),v:list}); st = "ok";
+    }catch(e){ console.warn("Nager.Date",cc,y,e.message||e); if(c){ list = c.v; st = "stale"; } }
+  }
+  if(!list && cc==="US"){ list = usFallback(y); st = "calc"; }
+  if(list) list.forEach(it=>{
+    if(it.global===false) return;                         // jen celostátní
+    const name = cc==="CZ" ? (it.localName||it.name) : it.name;
+    const arr = (nager[cc][it.date] ??= []);
+    if(!arr.includes(name)) arr.push(name);
+  });
+  status[cc.toLowerCase()] = st;
+}
+const loadedYears = new Set();
+async function ensureYear(y){
+  if(loadedYears.has(y)) return;
+  loadedYears.add(y);
+  await Promise.all([loadNager("CZ",y), loadNager("US",y)]);
+}
+/* svátky v daný den = Nager.Date ∪ příznak „státní svátek" ze svatkyapi.cz */
+function holOn(d){
+  const ds = ymd(d), cz = [...(nager.CZ[ds]||[])], us = [...(nager.US[ds]||[])];
+  const c = czCache[ds];
+  if(!cz.length && c && c.h) cz.push(c.hn || "Státní svátek");
+  return {cz,us};
+}
+
+/* ==================== WIDGET: SVÁTKY ==================== */
+function renderNames(){
+  const now = new Date(), today = new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  const t = czInfo(today), tm = czInfo(addDays(today,1));
+  $("nameToday").textContent = t ? t.name : (status.nameday==="err" ? "—" : "…");
+  $("nameTomorrow").textContent = tm ? "Zítra: "+tm.name : "";
+
+  const h = holOn(today), box = $("namesW"), al = $("alert");
+  const cz = h.cz.length>0, us = h.us.length>0;
+  if(cz||us){
+    al.style.display = "block";
+    al.className = "alert "+(cz&&us?"both":cz?"cz":"us");
+    al.innerHTML = [cz?"🎉 ČR: "+h.cz.join(", "):"", us?"🎉 USA: "+h.us.join(", "):""].filter(Boolean).join("<br>");
+    box.classList.add("holiday");
+    box.style.setProperty("--g", cz ? "var(--cz)" : "var(--us)");
+  }else{ al.style.display="none"; box.classList.remove("holiday"); }
+
+  const list = [];
+  for(let i=1;i<=400 && list.length<3;i++){
+    const d = addDays(today,i), hh = holOn(d);
+    hh.cz.forEach(n=>list.push({d,c:"cz",n,i}));
+    hh.us.forEach(n=>list.push({d,c:"us",n,i}));
+  }
+  $("upcoming").innerHTML = list.slice(0,3).map(x=>
+    `<div><span class="d">${x.d.getDate()}. ${x.d.getMonth()+1}.</span>
+     <span class="pill ${x.c}">${x.c==="cz"?"ČR":"USA"}</span>
+     <span class="n">${x.n}</span><span class="d">· ${x.i===1?"zítra":"za "+x.i+" d."}</span></div>`).join("");
+}
+
+/* ==================== WIDGET: KALENDÁŘ ==================== */
+let viewY, viewM;
+const tip = $("tip");
+function gridStart(){ const f = new Date(viewY,viewM,1); return addDays(f, -((f.getDay()+6)%7)); }
+function renderCal(){
+  const today = new Date(), start = gridStart();
+  $("calTitle").textContent = new Date(viewY,viewM,1).toLocaleDateString("cs-CZ",{month:"long",year:"numeric"});
+  let html = ["Po","Út","St","Čt","Pá","So","Ne"].map(x=>`<div class="dow">${x}</div>`).join("");
+  for(let i=0;i<42;i++){
+    const d = addDays(start,i);
+    if(i>=35 && d.getMonth()!==viewM) break;
+    const h = holOn(d), wd = d.getDay(), cls = ["day"];
+    if(d.getMonth()!==viewM) cls.push("other");
+    if(wd===0||wd===6) cls.push("we");
+    if(d.toDateString()===today.toDateString()) cls.push("today");
+    if(h.cz.length) cls.push("cz");
+    if(h.us.length) cls.push("us");
+    html += `<div class="${cls.join(" ")}" data-t="${d.getTime()}">${d.getDate()}
+      <span class="dots">${h.cz.length?'<i class="c"></i>':''}${h.us.length?'<i class="u"></i>':''}</span></div>`;
+  }
+  $("calGrid").innerHTML = html;
+}
+async function showMonth(){
+  renderCal();                                           // hned (z toho, co už je v paměti)
+  await Promise.all([ensureYear(viewY), loadCz(gridStart(),42)]);
+  renderCal(); renderNames(); renderStatus();
+}
+$("calGrid").addEventListener("mousemove", e=>{
+  const c = e.target.closest(".day"); if(!c){ tip.style.display="none"; return; }
+  const d = new Date(+c.dataset.t), h = holOn(d), ci = czInfo(d);
+  let out = `<div class="t">${d.toLocaleDateString("cs-CZ",{weekday:"long",day:"numeric",month:"long"})}</div>`;
+  h.cz.forEach(n=>out+=`<div><span class="pill cz">ČR</span> ${n}</div>`);
+  h.us.forEach(n=>out+=`<div><span class="pill us">USA</span> ${n}</div>`);
+  out += `<div style="color:var(--muted)">Svátek má: ${ci ? ci.name : "…"}</div>`;
+  tip.innerHTML = out; tip.style.display = "block";
+  const r = tip.getBoundingClientRect(); let x = e.clientX+16, y = e.clientY+16;
+  if(x+r.width > innerWidth-8) x = e.clientX-r.width-16;
+  if(y+r.height > innerHeight-8) y = e.clientY-r.height-16;
+  tip.style.left = x+"px"; tip.style.top = y+"px";
+});
+$("calGrid").addEventListener("mouseleave", ()=>tip.style.display="none");
+function resetCal(){ const n=new Date(); viewY=n.getFullYear(); viewM=n.getMonth(); showMonth(); }
+$("prev").onclick = ()=>{ viewM--; if(viewM<0){viewM=11;viewY--;} showMonth(); };
+$("next").onclick = ()=>{ viewM++; if(viewM>11){viewM=0;viewY++;} showMonth(); };
+$("calTitle").onclick = resetCal;
+
+/* ==================== WIDGET: POČASÍ (Open-Meteo, bez klíče) ==================== */
+function wcode(c){
+  if(c===0) return ["☀️","Jasno"]; if(c===1) return ["🌤️","Skoro jasno"]; if(c===2) return ["⛅","Polojasno"];
+  if(c===3) return ["☁️","Zataženo"]; if(c===45||c===48) return ["🌫️","Mlha"];
+  if(c>=51&&c<=57) return ["🌦️","Mrholení"]; if(c>=61&&c<=67) return ["🌧️","Déšť"];
+  if(c>=71&&c<=77) return ["🌨️","Sněžení"]; if(c>=80&&c<=82) return ["🌦️","Přeháňky"];
+  if(c===85||c===86) return ["🌨️","Sněhové přeháňky"]; if(c>=95) return ["⛈️","Bouřka"];
+  return ["🌡️",""];
+}
+async function weatherOne(p, el){
+  try{
+    const u = `https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lon}`+
+      `&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m`+
+      `&daily=temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max&timezone=auto&forecast_days=4`;
+    const j = await (await fetch(u)).json(), c = j.current, d = j.daily, [ico,desc] = wcode(c.weather_code);
+    el.innerHTML = `<h2>${p.name}</h2>
+      <div class="row"><div class="ico">${ico}</div><div><div class="temp">${Math.round(c.temperature_2m)}°</div><div class="desc">${desc}</div></div></div>
+      <div class="meta">↓ ${Math.round(d.temperature_2m_min[0])}° ↑ ${Math.round(d.temperature_2m_max[0])}° · pocitově ${Math.round(c.apparent_temperature)}°<br>
+        💨 ${Math.round(c.wind_speed_10m)} km/h · 💧 ${d.precipitation_probability_max[0] ?? 0} %</div>
+      <div class="days">${[1,2,3].map(i=>`<div><b>${new Date(d.time[i]).toLocaleDateString("cs-CZ",{weekday:"short"})}</b>
+        ${wcode(d.weather_code[i])[0]} ${Math.round(d.temperature_2m_min[i])}°/${Math.round(d.temperature_2m_max[i])}°</div>`).join("")}</div>`;
+  }catch(e){ el.innerHTML = `<h2>${p.name}</h2><div class="err">počasí nedostupné</div>`; }
+}
+function buildWeather(){
+  document.querySelectorAll(".w").forEach(w=>{
+    const el = w.querySelector(".wbody"); el.style.cssText="display:flex;flex-direction:column;height:100%";
+    weatherOne(PLACES[+w.dataset.place], el);
+  });
+}
+
+/* ==================== WIDGETY: ZPRÁVY (RSS přes veřejnou proxy) ==================== */
+const PROXIES = [
+  u => "https://api.allorigins.win/raw?url="+encodeURIComponent(u),
+  u => "https://corsproxy.io/?"+encodeURIComponent(u),
+];
+async function fetchXml(url){
+  for(const p of PROXIES){
+    try{ const r = await fetch(p(url)); if(!r.ok) continue; return new DOMParser().parseFromString(await r.text(),"text/xml"); }catch(e){}
+  }
+  throw new Error("fail");
+}
+async function loadFeed(f, box){
+  const body = box.querySelector(".body");
+  try{
+    const xml = await fetchXml(f.url);
+    const items = [...xml.querySelectorAll("item, entry")].slice(0,f.count).map(it=>{
+      const t = it.querySelector("title")?.textContent.trim();
+      const l = it.querySelector("link")?.getAttribute("href") || it.querySelector("link")?.textContent;
+      const d = new Date(it.querySelector("pubDate, published, updated")?.textContent);
+      return `<div class="item"><time>${isNaN(d)?"":pad(d.getHours())+":"+pad(d.getMinutes())}</time><a href="${l}" target="_blank" rel="noopener">${t}</a></div>`;
+    });
+    body.innerHTML = items.join("") || '<div class="err">Prázdný feed</div>';
+  }catch(e){ body.innerHTML = '<div class="err">Nepodařilo se načíst</div>'; }
+}
+function buildNews(){
+  document.querySelectorAll(".feed").forEach(box=>{
+    const f = FEEDS[+box.dataset.feed];
+    box.querySelector("h2").innerHTML = '<span>●</span> '+f.name;
+    box.querySelector(".body").innerHTML = '<div class="err">načítám…</div>';
+    loadFeed(f, box);
+  });
+}
+
+/* ==================== START ==================== */
+fit(); setupDrag(); model = loadModel(); paint(model);
+requestAnimationFrame(()=>requestAnimationFrame(()=>document.body.classList.add("ready")));
+tick(); setInterval(tick,1000);
+renderStatus(); renderNames();
+resetCal();                                         // kalendář + data pro zobrazený měsíc
+(async ()=>{                                        // jmeniny a svátky na ~2 měsíce dopředu + příští rok
+  const today = new Date();
+  await Promise.all([loadCz(today,60), ensureYear(today.getFullYear()), ensureYear(today.getFullYear()+1)]);
+  renderNames(); renderCal(); renderStatus();
+})();
+buildWeather(); buildNews();
+setInterval(buildNews,    NEWS_REFRESH_MIN*60*1000);
+setInterval(buildWeather, WEATHER_REFRESH_MIN*60*1000);
+let lastDay = new Date().toDateString();            // o půlnoci přepnout na nový den
+setInterval(async ()=>{
+  const n = new Date().toDateString(); if(n===lastDay) return; lastDay = n;
+  await loadCz(new Date(),60); renderNames(); resetCal();
+},60000);
+</script>
+</body>
+</html>
