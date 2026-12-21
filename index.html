@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Domů</title>
+<title>Homepage</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0f14'/%3E%3Cpath d='M12 32 32 14l20 18' fill='none' stroke='%237cc4ff' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M20 30v20h24V30' fill='none' stroke='%23eef1f5' stroke-width='5' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='41' r='4' fill='%234cd07d'/%3E%3C/svg%3E">
 <style>
   :root{
     --bg:#0b0f14; --panel:#131920; --line:#222b36; --soft:#ffffff0a;
@@ -95,7 +97,7 @@
 
   /* ---------- POČASÍ ---------- */
   .wx{display:flex;flex-direction:column}
-  .wbody{display:grid;grid-template-columns:1.05fr 1.5fr 1.15fr;gap:1rem;flex:1;min-height:0}
+  .wbody{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.4fr) minmax(0,1.1fr);gap:1rem;flex:none}
   .wcur{display:flex;align-items:center;gap:1rem}
   .wcur .ico{font-size:3.6rem;line-height:1}
   .wcur .temp{font-size:3rem;font-weight:700;line-height:1}
@@ -107,16 +109,27 @@
   .box{background:var(--soft);border:1px solid var(--line);border-radius:.7rem;padding:.7rem .85rem}
   .box h3{font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:.35rem}
   .aqi b{font-size:1.5rem;font-weight:700}
-  .aqi .lbl{font-weight:600;margin-left:.4rem}
+  .aqi .lbl{display:block;font-weight:600;font-size:.85rem;margin-top:.1rem}
   .aqi .sub{font-size:.75rem;color:var(--muted);margin-top:.3rem;line-height:1.5}
-  .wlow{display:grid;grid-template-columns:1.6fr 1.15fr;gap:1rem;margin-top:.8rem}
+  .wlow{margin-top:.8rem}
   .hours{display:flex;justify-content:space-between;align-items:center}
   .hours div{text-align:center;font-size:.75rem;color:var(--muted)}
   .hours b{display:block;font-size:.9rem;color:var(--text);font-weight:600;margin-top:.1rem}
+  .hours small{display:block;font-size:.62rem;margin-top:.1rem;color:var(--accent)} .hours small.z{color:var(--muted);opacity:.6}
   .hours em{display:block;font-style:normal;font-size:1.3rem;margin:.1rem 0}
-  .sunmoon{display:flex;flex-direction:column;justify-content:center;gap:.4rem;font-size:.82rem}
-  .sunmoon .moon{display:flex;align-items:center;gap:.5rem}
-  .sunmoon .moon em{font-style:normal;font-size:1.7rem;line-height:1}
+  .sunrow{display:flex;align-items:center;gap:1.6rem;margin-top:.7rem;font-size:.85rem;padding:.55rem .85rem}
+  .sunrow .sm{display:flex;align-items:center;gap:.6rem;line-height:1.35}
+  .sunrow em{font-style:normal;font-size:2rem;line-height:1}
+  .sunrow small{color:var(--muted);font-size:.72rem;display:block}
+  .tabs button .x{margin-left:.35rem;opacity:.5} .tabs button .x:hover{opacity:1;color:var(--cz)}
+  .tabs button.add{color:var(--accent)}
+  .wadd{display:flex;flex-direction:column;gap:.6rem}
+  .wadd form{display:flex;gap:.5rem}
+  .wadd input{flex:1;background:#0b0f14;border:1px solid var(--line);border-radius:.5rem;color:var(--text);font:inherit;font-size:.9rem;padding:.45rem .7rem;user-select:text}
+  .wadd button{background:#ffffff14;border:1px solid var(--line);color:var(--text);border-radius:.5rem;font:inherit;font-size:.85rem;padding:.4rem .9rem;cursor:pointer}
+  .wadd button:hover{background:#ffffff26}
+  .wadd .res{display:flex;flex-direction:column;gap:.3rem}
+  .rbtn{text-align:left}
 
   /* ---------- TRHY ---------- */
   .tvgrid{display:grid;gap:.5rem}
@@ -126,6 +139,11 @@
   /* ---------- ZPRÁVY ---------- */
   .item{display:flex;gap:.7rem;padding:.3rem 0;border-top:1px solid var(--line);font-size:.85rem;line-height:1.35;align-items:baseline}
   .item:first-child{border-top:0}
+  .nbody{height:calc(100% - 2.6rem);overflow-y:auto;overflow-x:hidden;padding-right:.4rem;scrollbar-width:thin;scrollbar-color:#3a4553 transparent}
+  .nbody .tradingview-widget-container{height:100%}
+  .rbtn2{background:none;border:1px solid var(--line);color:var(--muted);border-radius:.4rem;font-size:.68rem;padding:.12rem .55rem;cursor:pointer;margin-left:.8rem;font-family:inherit}
+  .rbtn2:hover{color:var(--text);border-color:var(--muted)}
+  .head h2{display:flex;align-items:center}
   .item time{flex:0 0 3.1rem;color:var(--muted);font-size:.72rem;font-variant-numeric:tabular-nums}
   .item a{color:var(--text);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
   .item a:hover{text-decoration:underline}
@@ -180,7 +198,7 @@
   </section>
 
   <!-- POČASÍ -->
-  <section class="widget wx" data-id="weather" data-span="4" data-h="17.5">
+  <section class="widget wx" data-id="weather" data-span="4" data-h="21">
     <div class="grip" title="Přesunout"><i></i></div>
     <div class="head"><h2>Počasí &amp; životní prostředí</h2><div class="tabs" id="wTabs"></div></div>
     <div id="wBody" style="display:flex;flex-direction:column;flex:1;min-height:0"><div class="err">načítám…</div></div>
@@ -194,10 +212,10 @@
   </section>
 
   <!-- ZPRÁVY -->
-  <section class="widget" data-id="news" data-span="4" data-h="15">
+  <section class="widget" data-id="news" data-span="4" data-h="16.5">
     <div class="grip" title="Přesunout"><i></i></div>
-    <div class="head"><h2>Aktuální zprávy</h2><div class="tabs" id="nTabs"></div></div>
-    <div id="nBody"><div class="err">načítám…</div></div>
+    <div class="head"><h2>Aktuální zprávy<button class="rbtn2" id="nRefresh" title="Znovu načíst zprávy">⟳ aktualizovat</button></h2><div class="tabs" id="nTabs"></div></div>
+    <div class="nbody" id="nBody"><div class="err">načítám…</div></div>
   </section>
 
   <!-- INSPIRACE -->
@@ -230,8 +248,8 @@
 
 <script>
 /* ======================= NASTAVENÍ ======================= */
-const AUTHOR = "You & Claude";       // podpis vpravo dole
-const VERSION = "v2.0";
+const AUTHOR = "Martin Paul";        // podpis vpravo dole
+const VERSION = "v0.2";
 const FEEDS = [                       // zdroje zpráv (záložky v modulu Zprávy)
   {name:"Novinky",        url:"https://www.novinky.cz/rss"},
   {name:"iDNES",          url:"https://servis.idnes.cz/rss.aspx?c=zpravodaj"},
@@ -239,17 +257,26 @@ const FEEDS = [                       // zdroje zpráv (záložky v modulu Zprá
   {name:"Živě",           url:"https://www.zive.cz/rss/sc-47/"},
   {name:"Lupa",           url:"https://www.lupa.cz/rss/clanky/"},
 ];
-const NEWS_COUNT = 6;
-const PLACES = [                      // uložená místa pro počasí (kromě aktuální polohy)
-  {id:"p1", short:"Přímětice", name:"Přímětice u Znojma", lat:48.881, lon:16.036},
-  {id:"p2", short:"Vodice",    name:"Vodice, Chorvatsko",  lat:43.761, lon:15.783},
+const TV_NEWS = [                     // zprávy z TradingView (widget přímo od nich)
+  {name:"US akcie (TV)", market:"stock"},
+  {name:"Krypto (TV)",   market:"crypto"},
 ];
+const FLASH_FEEDS = [                 // zdroje pro BLESKOVKY (světové breaking news)
+  {name:"BBC",        url:"https://feeds.bbci.co.uk/news/world/rss.xml"},
+  {name:"Al Jazeera", url:"https://www.aljazeera.com/xml/rss/all.xml"},
+  {name:"Sky News",   url:"https://feeds.skynews.com/feeds/rss/world.xml"},
+];
+const FLASH_PER_FEED = 5;            // kolik titulků z každého zdroje
+const FLASH_REFRESH_MIN = 15;        // bleskovky se obnovují častěji (každých 15 min)
+const VISIT_KEY = "martinpaulcz.github.io/homepage";  // jméno počítadla návštěv
+const NEWS_COUNT = 15;
 const TICKERS = [                     // symboly TradingView: [název, symbol]
   ["Bitcoin","BITSTAMP:BTCUSD"],["Ethereum","BITSTAMP:ETHUSD"],["Solana","COINBASE:SOLUSD"],["S&P 500","FOREXCOM:SPXUSD"],
   ["NASDAQ 100","FOREXCOM:NSXUSD"],["PX Praha","PSECZ:PX"],["EUR/CZK","FX_IDC:EURCZK"],["USD/CZK","FX_IDC:USDCZK"],
   ["Zlato","TVC:GOLD"],["Ropa Brent","TVC:UKOIL"],["NVIDIA","NASDAQ:NVDA"],["AMD","NASDAQ:AMD"],["Meta","NASDAQ:META"],["Apple","NASDAQ:AAPL"],
+  ["SpaceX","NASDAQ:SPCX"],["Anthropic","NASDAQ:ANT"],
 ];
-const REFRESH_MIN = 60;               // zprávy, počasí i data se obnovují jednou za hodinu
+// zprávy, počasí i data se obnovují každou celou hodinu (v :00)
 /* ========================================================= */
 
 const $ = id => document.getElementById(id);
@@ -523,10 +550,11 @@ async function geoName(){            // název místa podle souřadnic (BigDataC
 }
 
 /* ==================== POČASÍ + OVZDUŠÍ + SLUNCE + MĚSÍC ==================== */
-const wxData = {}; let wxTab = store.get("hp.wtab") || null;
+const wxData = {}; let wxTab = store.get("hp.wtab") || null, wxAdding = false;
+const custom = store.get("hp.places") || [];       // vlastní místa uložená v prohlížeči
 const placeList = () => [
-  ...(geo.state==="ok" ? [{id:"geo", short:"📍 "+(geo.name||"Poloha"), name:geo.name||"Aktuální poloha", lat:geo.lat, lon:geo.lon}] : []),
-  ...PLACES];
+  ...(geo.state==="ok" ? [{id:"geo", short:"📍 "+(geo.name||"Aktuální poloha"), name:geo.name||"Aktuální poloha", lat:geo.lat, lon:geo.lon}] : []),
+  ...custom.map(c=>({...c, custom:true}))];
 function wcode(c){
   if(c===0) return ["☀️","Jasno"]; if(c===1) return ["🌤️","Skoro jasno"]; if(c===2) return ["⛅","Polojasno"]; if(c===3) return ["☁️","Zataženo"];
   if(c===45||c===48) return ["🌫️","Mlha"]; if(c>=51&&c<=57) return ["🌦️","Mrholení"]; if(c>=61&&c<=67) return ["🌧️","Déšť"];
@@ -547,21 +575,57 @@ function moonNow(){                    // základních 8 fází
 }
 async function wxFetch(p){
   const f = `https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m,surface_pressure`+
-    `&hourly=temperature_2m,weather_code&daily=sunrise,sunset,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=2`;
+    `&hourly=temperature_2m,weather_code,precipitation&daily=sunrise,sunset,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=2`;
   const a = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${p.lat}&longitude=${p.lon}&current=european_aqi,pm2_5,pm10,uv_index&timezone=auto`;
   const [fw, aq] = await Promise.allSettled([fetch(f).then(r=>r.json()), fetch(a).then(r=>r.json())]);
   if(fw.status!=="fulfilled" || !fw.value.current) throw new Error("forecast");
   wxData[p.id] = {fw:fw.value, aq: aq.status==="fulfilled" ? aq.value : null};
 }
+function wxTabs(list, id){
+  const t = $("wTabs");
+  t.innerHTML = list.map(p=>`<button data-id="${esc(p.id)}" class="${!wxAdding&&p.id===id?"on":""}">${esc(p.short)}${p.custom?`<span class="x" data-x="${esc(p.id)}" title="Odebrat">×</span>`:""}</button>`).join("")
+    + `<button class="add ${wxAdding?"on":""}" data-add="1">＋ přidat vlastní</button>`;
+  t.onclick = e=>{
+    const x = e.target.closest("[data-x]");
+    if(x){ const k = custom.findIndex(c=>c.id===x.dataset.x); if(k>=0){ custom.splice(k,1); store.set("hp.places",custom); } wxTab=null; wxRender(); return; }
+    const b = e.target.closest("button"); if(!b) return;
+    if(b.dataset.add){ wxAdding = true; wxRender(); return; }
+    wxAdding = false; wxTab = b.dataset.id; store.set("hp.wtab", wxTab); wxRender();
+  };
+}
+function wxAddUI(){
+  $("wBody").innerHTML = `<div class="wadd"><form id="wForm"><input id="wQ" placeholder="Napiš město nebo obec (např. Vodice, Brno, Tokyo)…" autocomplete="off"><button>Hledat</button></form><div class="res" id="wRes"></div></div>`;
+  $("wQ").focus();
+  $("wForm").onsubmit = async e=>{
+    e.preventDefault(); const q = $("wQ").value.trim(); if(!q) return;
+    $("wRes").innerHTML = '<div class="err">hledám…</div>';
+    try{
+      const j = await (await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=6&language=cs&format=json`)).json();
+      const r = j.results || [];
+      $("wRes").innerHTML = r.length ? r.map((x,k)=>`<button class="rbtn" data-k="${k}">${esc(x.name)} <span class="err">— ${esc([x.admin1,x.country].filter(Boolean).join(", "))}</span></button>`).join("") : '<div class="err">Nic nenalezeno, zkus jiný název.</div>';
+      $("wRes").onclick = async ev=>{
+        const b = ev.target.closest("[data-k]"); if(!b) return; const x = r[+b.dataset.k];
+        const pl = {id:"c"+Date.now(), short:x.name, name:x.name, lat:x.latitude, lon:x.longitude};
+        custom.push(pl); store.set("hp.places",custom);
+        try{ await wxFetch(pl); }catch(err){}
+        wxAdding = false; wxTab = pl.id; store.set("hp.wtab",pl.id); wxRender();
+      };
+    }catch(err){ $("wRes").innerHTML = '<div class="err">Vyhledávání se nepovedlo (jste online?).</div>'; }
+  };
+}
 function wxRender(){
-  const list = placeList(), id = list.some(p=>p.id===wxTab) ? wxTab : list[0].id;
-  tabs($("wTabs"), list.map(p=>({id:p.id,label:p.short})), id, v=>{ wxTab=v; store.set("hp.wtab",v); wxRender(); });
-  const p = list.find(x=>x.id===id), d = wxData[id], el = $("wBody");
+  const list = placeList(), id = list.some(p=>p.id===wxTab) ? wxTab : (list[0] && list[0].id);
+  wxTabs(list, id);
+  const el = $("wBody");
+  if(wxAdding){ wxAddUI(); return; }
+  if(!list.length){ el.innerHTML = '<div class="err">Povol v prohlížeči polohu, nebo si přidej vlastní místo tlačítkem „＋ přidat vlastní“.</div>'; return; }
+  const p = list.find(x=>x.id===id), d = wxData[id];
   if(!d){ el.innerHTML = '<div class="err">počasí nedostupné</div>'; return; }
   const c = d.fw.current, dl = d.fw.daily, hr = d.fw.hourly, [ico,desc] = wcode(c.weather_code);
   const ac = d.aq && d.aq.current ? d.aq.current : {}, [al,acol] = aqiInfo(ac.european_aqi), m = moonNow();
   let i0 = hr.time.findIndex(t=>t >= c.time.slice(0,13)+":00"); if(i0<0) i0 = 0;
   const slots = [0,2,4,6,8].map(k=>i0+k).filter(k=>k<hr.time.length);
+  const mm = k=>{ const v = hr.precipitation ? hr.precipitation[k] : null; return v==null ? "" : v>0 ? `<small>${v.toFixed(1)} mm</small>` : '<small class="z">0 mm</small>'; };
   el.innerHTML = `
    <div class="wbody">
     <div class="wcur"><div class="ico">${ico}</div><div><div class="temp">${Math.round(c.temperature_2m)} °C</div>
@@ -573,19 +637,18 @@ function wxRender(){
       <div><span>Tlak</span><b>${Math.round(c.surface_pressure)} hPa</b></div></div>
     <div class="box aqi"><h3>Kvalita ovzduší</h3>
       <b style="color:${acol}">AQI ${ac.european_aqi!=null?Math.round(ac.european_aqi):"—"}</b><span class="lbl" style="color:${acol}">${al}</span>
-      <div class="sub">PM2.5: ${ac.pm2_5!=null?ac.pm2_5.toFixed(0):"—"} µg/m³<br>PM10: ${ac.pm10!=null?ac.pm10.toFixed(0):"—"} µg/m³</div></div>
+      <div class="sub">PM2.5: ${ac.pm2_5!=null?ac.pm2_5.toFixed(0):"—"} µg/m³ · PM10: ${ac.pm10!=null?ac.pm10.toFixed(0):"—"} µg/m³</div></div>
    </div>
-   <div class="wlow">
-    <div class="box hours">${slots.map(k=>`<div>${hr.time[k].slice(11,16)}<em>${wcode(hr.weather_code[k])[0]}</em><b>${Math.round(hr.temperature_2m[k])}°</b></div>`).join("")}</div>
-    <div class="box sunmoon">
-      <div>🌅 Východ <b>${dl.sunrise[0].slice(11,16)}</b> &nbsp; 🌇 Západ <b>${dl.sunset[0].slice(11,16)}</b></div>
-      <div class="moon"><em>${m.icon}</em><div>${m.name}<br><span style="color:var(--muted);font-size:.72rem">osvětleno ${m.ill} %</span></div></div></div>
+   <div class="wlow"><div class="box hours">${slots.map(k=>`<div>${hr.time[k].slice(11,16)}<em>${wcode(hr.weather_code[k])[0]}</em><b>${Math.round(hr.temperature_2m[k])}°</b>${mm(k)}</div>`).join("")}</div></div>
+   <div class="box sunrow">
+     <div class="sm"><em>${m.icon}</em><span>${m.name}<small>osvětleno ${m.ill} %</small></span></div>
+     <div class="sm"><em>☀️</em><span>Východ <b>${dl.sunrise[0].slice(11,16)}</b><br>Západ <b>${dl.sunset[0].slice(11,16)}</b></span></div>
    </div>`;
 }
 async function weatherAll(){
   const list = placeList(); let bad = 0;
   await Promise.all(list.map(p=>wxFetch(p).catch(()=>{ bad++; })));
-  bad===list.length ? fails.add("počasí") : fails.delete("počasí");
+  list.length && bad===list.length ? fails.add("počasí") : fails.delete("počasí");
   wxRender();
 }
 
@@ -606,12 +669,13 @@ function tvLayout(){ const s = Math.min(4, geom().C); $("tvGrid").style.gridTemp
 /* ==================== ZPRÁVY (RSS) ==================== */
 const PROXIES = [u=>"https://api.allorigins.win/raw?url="+encodeURIComponent(u), u=>"https://corsproxy.io/?"+encodeURIComponent(u)];
 const news = {}; let nTab = store.get("hp.ntab") || FEEDS[0].name;
-async function fetchItems(url){
+const NTABS = [...FEEDS.map(f=>({id:f.name,label:f.name})), ...TV_NEWS.map(t=>({id:t.name,label:t.name}))];
+async function fetchItems(url, n=NEWS_COUNT){
   for(const p of PROXIES){
     try{
       const r = await fetch(p(url)); if(!r.ok) continue;
       const xml = new DOMParser().parseFromString(await r.text(),"text/xml");
-      const items = [...xml.querySelectorAll("item, entry")].slice(0,NEWS_COUNT).map(it=>({
+      const items = [...xml.querySelectorAll("item, entry")].slice(0,n).map(it=>({
         t: it.querySelector("title")?.textContent.trim(),
         l: it.querySelector("link")?.getAttribute("href") || it.querySelector("link")?.textContent.trim(),
         d: new Date(it.querySelector("pubDate, published, updated")?.textContent)}));
@@ -620,23 +684,46 @@ async function fetchItems(url){
   }
   try{                                         // záloha: rss2json
     const j = await (await fetch("https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(url))).json();
-    if(j.items?.length) return j.items.slice(0,NEWS_COUNT).map(x=>({t:x.title,l:x.link,d:new Date((x.pubDate||"").replace(" ","T")+"Z")}));
+    if(j.items?.length) return j.items.slice(0,n).map(x=>({t:x.title,l:x.link,d:new Date((x.pubDate||"").replace(" ","T")+"Z")}));
   }catch(e){}
   throw new Error("feed");
 }
+function tvNews(market){
+  const el = $("nBody");
+  el.innerHTML = '<div class="tradingview-widget-container"><div class="tradingview-widget-container__widget" style="height:100%"></div></div>';
+  const sc = document.createElement("script");
+  sc.src = "https://s3.tradingview.com/external-embedding/embed-widget-timeline.js"; sc.async = true;
+  sc.text = JSON.stringify({feedMode:"market", market, colorTheme:"dark", isTransparent:true, displayMode:"regular", width:"100%", height:"100%", locale:"cs"});
+  el.firstChild.appendChild(sc);
+}
 function newsRender(){
-  tabs($("nTabs"), FEEDS.map(f=>({id:f.name,label:f.name})), nTab, v=>{ nTab=v; store.set("hp.ntab",v); newsRender(); });
+  if(!NTABS.some(t=>t.id===nTab)) nTab = NTABS[0].id;
+  tabs($("nTabs"), NTABS, nTab, v=>{ nTab=v; store.set("hp.ntab",v); newsRender(); });
+  const tv = TV_NEWS.find(t=>t.name===nTab); if(tv){ tvNews(tv.market); return; }
   const it = news[nTab], el = $("nBody");
   if(it===undefined){ el.innerHTML = '<div class="err">načítám…</div>'; return; }
   if(it===null){ el.innerHTML = '<div class="err">Tento zdroj se nepodařilo načíst.</div>'; return; }
   const today = new Date().toDateString();
   el.innerHTML = it.map(x=>`<div class="item"><time>${isNaN(x.d)?"":(x.d.toDateString()===today ? pad(x.d.getHours())+":"+pad(x.d.getMinutes()) : x.d.getDate()+". "+(x.d.getMonth()+1)+".")}</time>
     <a href="${esc(x.l)}" target="_blank" rel="noopener" title="${esc(x.t)}">${esc(x.t)}</a></div>`).join("");
+  el.scrollTop = 0;
 }
 async function newsAll(){
   await Promise.all(FEEDS.map(f=>fetchItems(f.url).then(i=>{ news[f.name]=i; }).catch(()=>{ news[f.name]=null; })));
   FEEDS.every(f=>news[f.name]===null) ? fails.add("zprávy") : fails.delete("zprávy");
   newsRender();
+}
+$("nRefresh").onclick = async ()=>{ const b=$("nRefresh"); b.textContent="⟳ načítám…"; await newsAll(); lastSync=Date.now(); renderChips(); b.textContent="⟳ aktualizovat"; };
+
+/* ==================== BLESKOVKY (světové breaking news z RSS + ruční data/flash.json) ==================== */
+let flashManual = [];
+async function flashAll(){
+  const got = await Promise.all(FLASH_FEEDS.map(f=>fetchItems(f.url, FLASH_PER_FEED).then(a=>a.map(x=>({...x,src:f.name}))).catch(()=>[])));
+  const all = got.flat().filter(x=>x.t).sort((a,b)=>(isNaN(b.d)?0:b.d)-(isNaN(a.d)?0:a.d));
+  const items = [...flashManual.map(t=>`★ ${t}`), ...all.map(x=>`${x.src}: ${x.t}`)];
+  if(!items.length) items.push("Bleskovky: zdroje se nepodařilo načíst");
+  $("rollText").innerHTML = items.map(t=>`<span>${esc(t)}</span>`).join("");
+  $("rollText").style.setProperty("--dur", Math.max(40, items.join("").length*0.22)+"s");
 }
 
 /* ==================== DATOVÉ SOUBORY (data/*.json na GitHubu) ==================== */
@@ -663,28 +750,24 @@ async function dataAll(){
   $("quoteBody").innerHTML = qv ? `„${esc(qv.text)}“<small>— ${esc(qv.author)}</small>` : '<span class="err">Chybí data/quotes.json</span>';
   $("questionBody").innerHTML = qs ? esc(qs) : '<span class="err">Chybí data/questions.json</span>';
   wordsData.de = de; wordsData.en = en; wordsRender();
-  const items = Array.isArray(fl) && fl.length ? fl : ["Bleskovky: soubor data/flash.json je prázdný nebo chybí"];
-  $("rollText").innerHTML = items.map(t=>`<span>${esc(t)}</span>`).join("");
-  $("rollText").style.setProperty("--dur", Math.max(25, items.join("").length*0.28)+"s");
+  flashManual = Array.isArray(fl) ? fl : [];
+  flashAll();
 }
 
 /* ==================== SYSTÉM (patička) ==================== */
-function gpuName(){
+let visits = null;
+async function countVisit(){                 // celková návštěvnost: sdílené počítadlo (Abacus), záloha = počítadlo jen v tomto prohlížeči
   try{
-    const gl = document.createElement("canvas").getContext("webgl"), e = gl && gl.getExtension("WEBGL_debug_renderer_info");
-    if(!e) return null; let s = gl.getParameter(e.UNMASKED_RENDERER_WEBGL)||"";
-    const m = s.match(/ANGLE \([^,]*,\s*(.*?)(?:\s\(0x|\sDirect3D|\sOpenGL|,)/); return (m?m[1]:s).slice(0,38);
-  }catch(x){ return null; }
+    const r = await fetch(`https://abacus.jasoncameron.dev/hit/${VISIT_KEY}`); const j = await r.json();
+    if(Number.isFinite(j.value)){ visits = {n:j.value, shared:true}; return renderSys(); }
+  }catch(e){}
+  const n = (store.get("hp.visits")||0)+1; store.set("hp.visits",n); visits = {n, shared:false}; renderSys();
 }
-const GPU = gpuName();
 function renderSys(){
-  const n = navigator, c = n.connection, mem = performance && performance.memory, p = [];
-  if(n.hardwareConcurrency) p.push(`CPU: <b>${n.hardwareConcurrency} jader</b>`);
-  if(n.deviceMemory) p.push(`RAM: <b>≥ ${n.deviceMemory} GB</b>`);
-  if(GPU) p.push(`GPU: <b>${esc(GPU)}</b>`);
+  const mem = performance && performance.memory, p = [];
   if(mem && Number.isFinite(mem.usedJSHeapSize)) p.push(`Stránka: <b>${Math.round(mem.usedJSHeapSize/1048576)} MB</b>`);
-  if(c && c.downlink) p.push(`Síť: <b>${c.effectiveType||""} ↓ ${c.downlink} Mb/s${c.rtt!=null?" · "+c.rtt+" ms":""}</b>`);
-  $("sysText").innerHTML = p.join(' &nbsp;<span style="opacity:.4">|</span>&nbsp; ') || "Údaje o systému prohlížeč neposkytuje";
+  p.push(`Celková návštěvnost: <b>${visits ? visits.n.toLocaleString("cs-CZ") : "…"}</b>${visits && !visits.shared ? " (jen tento prohlížeč)" : ""}`);
+  $("sysText").innerHTML = p.join(' &nbsp;<span style="opacity:.4">|</span>&nbsp; ');
 }
 
 /* ==================== SYNCHRONIZACE A START ==================== */
@@ -700,7 +783,7 @@ fit(); setupDrag(); order = loadOrder(); paint(order);
 requestAnimationFrame(()=>requestAnimationFrame(()=>document.body.classList.add("ready")));
 buildTickers(); tvLayout(); signature();
 tick(); setInterval(tick,1000);
-renderNames(); renderSys(); setInterval(renderSys,5000); setInterval(renderChips,30000);
+renderNames(); renderSys(); countVisit(); setInterval(renderSys,5000); setInterval(renderChips,30000);
 addEventListener("online",renderChips); addEventListener("offline",renderChips);
 resetCal();
 (async ()=>{ const t = new Date();
@@ -711,7 +794,11 @@ resetCal();
   if(geo.state==="ok"){ renderChips(); await geoName(); }
   renderChips(); await first; await weatherAll(); lastSync = Date.now(); renderChips();
 })();
-setInterval(refreshAll, REFRESH_MIN*60*1000);
+(function hourly(){                                  // obnova každou celou hodinu (v :00)
+  const n = new Date(), next = new Date(n.getFullYear(),n.getMonth(),n.getDate(),n.getHours()+1,0,5);
+  setTimeout(()=>{ refreshAll(); hourly(); }, next-n);
+})();
+setInterval(flashAll, FLASH_REFRESH_MIN*60*1000);
 let lastDay = new Date().toDateString();            // o půlnoci přepnout na nový den
 setInterval(async ()=>{
   const n = new Date().toDateString(); if(n===lastDay) return; lastDay = n;
