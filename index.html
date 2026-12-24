@@ -43,7 +43,15 @@
   .err{color:var(--muted);font-size:.8rem}
 
   /* ---------- HODINY ---------- */
-  .clock{padding:1.5rem 1.4rem 1.1rem 2.5rem;display:flex;flex-direction:column;color:var(--text)}
+  .clock{padding:1.5rem 1.4rem 1.1rem 2.5rem;display:flex;flex-direction:row;gap:1.4rem;color:var(--text)}
+  .cl-left{display:flex;flex-direction:column;flex:0 0 auto;min-width:0}
+  .cl-right{flex:1;min-width:0;border-left:1px solid var(--line);padding-left:1.3rem;display:flex;flex-direction:column;justify-content:center;gap:.55rem;overflow:hidden}
+  .cl-right h3{font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:.1rem}
+  .hl{display:flex;align-items:baseline;gap:.55rem;font-size:.82rem;white-space:nowrap}
+  .hl .pill{flex:0 0 2.3rem;text-align:center;padding-left:0;padding-right:0}
+  .hl .d{color:var(--muted);font-variant-numeric:tabular-nums;flex:0 0 3.3rem}
+  .hl .n{overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .hl .w{color:var(--muted);font-size:.7rem;margin-left:auto;padding-left:.5rem}
   #time{font-size:11.5cqw;font-weight:700;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
   #time .sec{font-size:.5em;letter-spacing:0;font-weight:600}
   #date{font-size:1.15rem;margin-top:.5rem;font-weight:500}
@@ -56,9 +64,7 @@
   .holbanner.both{background:linear-gradient(90deg,var(--cz),var(--us));--g:var(--cz)}
   .widget.holiday{border-color:var(--g,var(--cz))}
   @keyframes glow{0%,100%{box-shadow:0 0 0 0 transparent}50%{box-shadow:0 0 1.2rem .2rem var(--g)}}
-  .nexthol{margin-top:.65rem;font-size:.72rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .nexthol span{margin-right:.9rem}
-  .chips{display:flex;flex-wrap:wrap;gap:.35rem 1.1rem;margin-top:auto;padding-top:.7rem;font-size:.72rem;color:var(--muted)}
+    .chips{display:flex;flex-wrap:wrap;gap:.35rem 1.1rem;margin-top:auto;padding-top:.7rem;font-size:.72rem;color:var(--muted)}
   .chip i{font-style:normal;margin-right:.3rem}
   .chip .ok{color:var(--ok)} .chip .warn{color:var(--warn)} .chip .bad{color:var(--cz)}
 
@@ -121,6 +127,8 @@
   .sunrow{display:flex;align-items:center;justify-content:space-between;gap:.8rem;font-size:.8rem;padding:.45rem .75rem}
   .sunrow .sm{display:flex;align-items:center;gap:.5rem;line-height:1.3}
   .sunrow em{font-style:normal;font-size:1.7rem;line-height:1}
+  .sunrow .st{display:grid;grid-template-columns:auto auto;gap:.05rem .7rem;align-items:baseline}
+  .sunrow .st b{text-align:right;font-variant-numeric:tabular-nums}
   .sunrow small{color:var(--muted);font-size:.72rem;display:block}
   .tabs button .x{margin-left:.35rem;opacity:.5} .tabs button .x:hover{opacity:1;color:var(--cz)}
   .tabs button.add{color:var(--accent)}
@@ -137,6 +145,13 @@
   .tvcard{height:8rem;border-radius:.6rem;overflow:hidden;background:#0f151b;border:1px solid var(--line)}
   .tvcard .tradingview-widget-container{width:100%;height:100%}
 
+  .mk{display:flex;gap:.5rem}
+  .mkb{display:flex;flex-direction:column;align-items:flex-start;gap:.05rem;padding:.25rem .75rem;border-radius:.6rem;border:1px solid var(--line);font-size:.72rem;line-height:1.25;min-width:8.2rem}
+  .mkb b{font-size:.74rem;font-weight:700;letter-spacing:.04em}
+  .mkb span{font-size:.66rem;opacity:.85}
+  .mkb.open{background:#4cd07d1c;border-color:#4cd07d66;color:#8be3ac;box-shadow:0 0 .8rem #4cd07d22}
+  .mkb.closed{background:#ff5d6c1a;border-color:#ff5d6c55;color:#ff98a2;box-shadow:0 0 .8rem #ff5d6c1c}
+
   /* ---------- ZPRÁVY ---------- */
   .item{display:flex;gap:.7rem;padding:.3rem 0;border-top:1px solid var(--line);font-size:.85rem;line-height:1.35;align-items:baseline}
   .item:first-child{border-top:0}
@@ -149,24 +164,34 @@
   .item a{color:var(--text);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
   .item a:hover{text-decoration:underline}
 
-  /* ---------- INSPIRACE ---------- */
-  .quote{font-size:1rem;line-height:1.45;font-weight:500}
-  .quote small{display:block;margin-top:.7rem;color:var(--muted);font-size:.78rem;font-weight:400}
-  .qq{font-size:1rem;line-height:1.5}
-  .word{padding:.55rem 0;border-top:1px solid var(--line)}
-  .word:first-of-type{border-top:0;padding-top:0}
-  .word b{font-size:1.1rem}
-  .word .cz{color:var(--accent);margin-left:.5rem;font-size:.88rem}
-  .word p{font-size:.82rem;color:var(--muted);margin-top:.2rem;line-height:1.4;font-style:italic}
+  /* ---------- FEAR & GREED ---------- */
+  .fng{display:grid;grid-template-columns:1.1fr 1fr;gap:1.2rem;align-items:center}
+  .gauge{text-align:center}
+  .gauge svg{width:100%;max-height:7.4rem;display:block;margin:0 auto}
+  .gv{font-size:2.6rem;font-weight:700;line-height:1;margin-top:-.55rem;position:relative}
+  .gl{font-size:.8rem;font-weight:600;text-transform:uppercase;letter-spacing:.1em;margin-top:.2rem}
+  .fprev{display:flex;flex-direction:column;gap:.45rem}
+  .fprev div{display:grid;grid-template-columns:1fr auto 5.8rem;gap:.6rem;align-items:baseline;font-size:.8rem;border-bottom:1px solid var(--line);padding-bottom:.35rem}
+  .fprev span{color:var(--muted)} .fprev b{font-size:1rem} .fprev em{font-style:normal;font-size:.68rem;color:var(--muted);text-align:right}
+  .fspark{margin-top:.5rem} .fspark .spark{width:100%;height:2.6rem;display:block} .fspark small{color:var(--muted);font-size:.64rem}
+
+  /* ---------- ENERGIE ---------- */
+  .erow{display:flex;justify-content:space-between;align-items:center;padding:.55rem 0;border-top:1px solid var(--line)}
+  .erow:first-child{border-top:0}
+  .erow>span{font-size:.95rem;font-weight:500} .erow small{display:block;font-size:.66rem;color:var(--muted);font-weight:400;margin-top:.1rem}
+  .erow div{text-align:right} .erow b{font-size:1.45rem;font-weight:700;font-variant-numeric:tabular-nums}
+  .erow em{display:block;font-style:normal;font-size:.76rem;color:var(--muted);margin-top:.1rem}
+  .erow em.up{color:var(--cz)} .erow em.dn{color:var(--ok)}
+  .esrc{font-size:.66rem;color:var(--muted);margin-top:.4rem} .esrc a{color:var(--muted)}
 
   /* ---------- PATIČKA SYSTÉMU ---------- */
   .sys{padding:.65rem 1rem .65rem 2.5rem;display:flex;align-items:center;gap:1.6rem;font-size:.75rem;color:var(--muted);flex-wrap:nowrap;white-space:nowrap;overflow:hidden}
   .sys b{color:var(--text);font-weight:500}
 
   /* ---------- Podpis a nástroje ---------- */
-  #foot{position:fixed;right:.8rem;bottom:.45rem;z-index:3000;display:flex;gap:.8rem;align-items:center;font-size:.68rem;color:var(--muted)}
-  #foot button{background:none;border:1px solid var(--line);color:var(--muted);border-radius:.4rem;padding:.15rem .55rem;cursor:pointer;font-size:.68rem;transition:opacity .4s}
-  #foot button:hover{color:var(--text);border-color:var(--muted)}
+  .sysr{margin-left:auto;display:flex;align-items:center;gap:1rem}
+  .sys button{background:none;border:1px solid var(--line);color:var(--muted);border-radius:.4rem;padding:.12rem .55rem;cursor:pointer;font:inherit;font-size:.68rem;transition:opacity .4s}
+  .sys button:hover{color:var(--text);border-color:var(--muted)}
 </style>
 </head>
 <body>
@@ -175,12 +200,14 @@
   <!-- HODINY -->
   <section class="widget clock" data-id="clock" data-span="3" data-h="16">
     <div class="grip" title="Přesunout"><i></i></div>
-    <div id="time">00:00<span class="sec">:00</span></div>
-    <div id="date"></div>
-    <div class="holbanner" id="holBanner"></div>
-    <div class="namepill" id="namePill">…</div>
-    <div class="nexthol" id="nextHol"></div>
-    <div class="chips" id="chips"></div>
+    <div class="cl-left">
+      <div id="time">00:00<span class="sec">:00</span></div>
+      <div id="date"></div>
+      <div class="holbanner" id="holBanner"></div>
+      <div class="namepill" id="namePill">…</div>
+      <div class="chips" id="chips"></div>
+    </div>
+    <div class="cl-right" id="nextHol"></div>
   </section>
 
   <!-- KALENDÁŘ -->
@@ -208,7 +235,7 @@
   <!-- TRHY -->
   <section class="widget" data-id="markets" data-span="4" data-hfn="markets">
     <div class="grip" title="Přesunout"><i></i></div>
-    <div class="head"><h2>Trhy &amp; krypto &amp; makro</h2></div>
+    <div class="head"><h2>Trhy &amp; krypto &amp; makro</h2><div class="mk" id="mk"></div></div>
     <div class="tvgrid" id="tvGrid"></div>
   </section>
 
@@ -219,38 +246,33 @@
     <div class="nbody" id="nBody"><div class="err">načítám…</div></div>
   </section>
 
-  <!-- INSPIRACE -->
-  <section class="widget" data-id="quote" data-span="1" data-h="14.5">
+  <!-- FEAR & GREED -->
+  <section class="widget" data-id="fng" data-span="2" data-h="20">
     <div class="grip" title="Přesunout"><i></i></div>
-    <div class="head"><h2>Citát dne</h2></div>
-    <div class="quote" id="quoteBody"><span class="err">načítám…</span></div>
+    <div class="head"><h2>Fear &amp; Greed Index · CNN</h2></div>
+    <div id="fngBody"><span class="err">načítám…</span></div>
   </section>
-  <section class="widget" data-id="question" data-span="1" data-h="14.5">
+  <!-- ENERGIE -->
+  <section class="widget" data-id="energy" data-span="2" data-h="20">
     <div class="grip" title="Přesunout"><i></i></div>
-    <div class="head"><h2>Otázka k zamyšlení</h2></div>
-    <div class="qq" id="questionBody"><span class="err">načítám…</span></div>
-  </section>
-  <section class="widget" data-id="words" data-span="2" data-h="14.5">
-    <div class="grip" title="Přesunout"><i></i></div>
-    <div class="head"><h2>Slovíčka dne</h2><div class="tabs" id="lTabs"></div></div>
-    <div id="wordsBody"><span class="err">načítám…</span></div>
+    <div class="head"><h2>Ceny energií</h2></div>
+    <div id="energyBody"><span class="err">načítám…</span></div>
   </section>
 
   <!-- SYSTÉM -->
   <section class="widget sys" data-id="sys" data-span="4" data-h="3">
     <div class="grip" title="Přesunout"><i></i></div>
-    <span id="sysText"></span><span id="sig" style="margin-left:auto"></span>
+    <span id="sysText"></span><span class="sysr"><button id="reset" title="Vrátit widgety na výchozí místa">⟲ rozložení</button><span id="sig"></span></span>
   </section>
 
 </main>
 
 <div id="tip"></div>
-<div id="foot"><button id="reset" title="Vrátit widgety na výchozí místa">⟲ rozložení</button></div>
 
 <script>
 /* ======================= NASTAVENÍ ======================= */
 const AUTHOR = "Martin Paul";        // podpis vpravo dole
-const VERSION = "v0.2";
+const VERSION = "v0.1.08";
 const FEEDS = [                       // zdroje zpráv (záložky v modulu Zprávy)
   {name:"Novinky",        url:"https://www.novinky.cz/rss"},
   {name:"iDNES",          url:"https://servis.idnes.cz/rss.aspx?c=zpravodaj"},
@@ -266,6 +288,11 @@ const FLASH_FEEDS = [                 // zdroje pro BLESKOVKY (světové breakin
   {name:"BBC",        url:"https://feeds.bbci.co.uk/news/world/rss.xml"},
   {name:"Al Jazeera", url:"https://www.aljazeera.com/xml/rss/all.xml"},
   {name:"Sky News",   url:"https://feeds.skynews.com/feeds/rss/world.xml"},
+  {name:"Novinky",    url:"https://www.novinky.cz/rss"},
+  {name:"iDNES",      url:"https://servis.idnes.cz/rss.aspx?c=zpravodaj"},
+  {name:"ČT24",       url:"https://ct24.ceskatelevize.cz/rss/hlavni-zpravy"},
+  {name:"Deník",      url:"https://www.denik.cz/rss/vse.xml"},
+  {name:"Lidovky",    url:"https://servis.lidovky.cz/rss.aspx"},
 ];
 const FLASH_PER_FEED = 5;            // kolik titulků z každého zdroje
 const FLASH_REFRESH_MIN = 15;        // bleskovky se obnovují častěji (každých 15 min)
@@ -273,7 +300,7 @@ const VISIT_KEY = "martinpaulcz.github.io/homepage";  // jméno počítadla náv
 const NEWS_COUNT = 15;
 const TICKERS = [                     // symboly TradingView: [název, symbol]
   ["Bitcoin","BITSTAMP:BTCUSD"],["Ethereum","BITSTAMP:ETHUSD"],["Solana","COINBASE:SOLUSD"],["S&P 500","FOREXCOM:SPXUSD"],
-  ["NASDAQ 100","FOREXCOM:NSXUSD"],["PX Praha","PSECZ:PX","1M"],["EUR/CZK","FX_IDC:EURCZK"],["USD/CZK","FX_IDC:USDCZK"],
+  ["NASDAQ 100","FOREXCOM:NSXUSD"],["PX Praha","PSECZ:PX"],["EUR/CZK","FX_IDC:EURCZK"],["USD/CZK","FX_IDC:USDCZK"],
   ["Zlato","TVC:GOLD"],["Ropa Brent","TVC:UKOIL"],["NVIDIA","NASDAQ:NVDA"],["AMD","NASDAQ:AMD"],["Meta","NASDAQ:META"],["Apple","NASDAQ:AAPL"],
   ["SpaceX","NASDAQ:SPCX"],["Anthropic","NASDAQ:ANT"],
 ];
@@ -308,7 +335,7 @@ const board = $("board");
 const widgets = [...document.querySelectorAll(".widget")];
 const byId = Object.fromEntries(widgets.map(e=>[e.dataset.id,e]));
 const allIds = widgets.map(e=>e.dataset.id);
-const HFN = { markets: s => { const rows = Math.ceil(TICKERS.length/s); return 4.4 + rows*8 + (rows-1)*.5; } };
+const HFN = { markets: s => { const rows = Math.ceil(TICKERS.length/s); return 6 + rows*8 + (rows-1)*.5; } };
 let zTop = 10, order = null;
 const remPx = () => parseFloat(getComputedStyle(document.documentElement).fontSize);
 function fit(){ document.documentElement.style.fontSize = Math.max(10, Math.min(innerWidth/66, innerHeight/58)) + "px"; }
@@ -316,7 +343,7 @@ function geom(){
   const r = remPx(), W = innerWidth/r, C = Math.max(1, Math.floor((W-G)/(U+G)));
   return {r, C, left0: Math.max(G*r, (innerWidth-(C*(U+G)-G)*r)/2)};
 }
-const okey = () => "hp.order.v3." + (innerWidth >= innerHeight ? "land" : "port");
+const okey = () => "hp.order.v4." + (innerWidth >= innerHeight ? "land" : "port");
 function loadOrder(){
   const saved = (store.get(okey())||[]).filter(id=>byId[id]);
   return [...saved, ...allIds.filter(id=>!saved.includes(id))];
@@ -479,14 +506,13 @@ function renderNames(){
     bn.style.display = "block"; bn.className = "holbanner "+(cz&&us?"both":cz?"cz":"us");
     bn.innerHTML = [cz?`🎉 <span style="opacity:.9">ČR:</span> ${esc(h.cz.join(", "))}`:"", us?`🎉 <span style="opacity:.9">USA:</span> ${esc(h.us.join(", "))}`:""].filter(Boolean).join("<br>");
     w.classList.add("holiday"); w.style.setProperty("--g", cz?"var(--cz)":"var(--us)");
-    $("nextHol").style.display = "none";
-  }else{ bn.style.display="none"; w.classList.remove("holiday"); $("nextHol").style.display = ""; }
+  }else{ bn.style.display="none"; w.classList.remove("holiday"); }
   const list = [];
-  for(let i=1;i<=400 && list.length<2;i++){
+  for(let i=1;i<=14;i++){                      // svátky na 14 dní dopředu
     const d = addDays(today,i), hh = holOn(d);
     hh.cz.forEach(n=>list.push({d,c:"cz",n,i})); hh.us.forEach(n=>list.push({d,c:"us",n,i}));
   }
-  $("nextHol").innerHTML = list.slice(0,2).map(x=>`<span><span class="pill ${x.c}">${x.c==="cz"?"ČR":"USA"}</span> ${esc(x.n)} · ${x.d.getDate()}. ${x.d.getMonth()+1}. (${x.i===1?"zítra":"za "+x.i+" d."})</span>`).join("");
+  $("nextHol").innerHTML = '<h3>Svátky na 14 dní dopředu</h3>' + (list.length ? list.map(x=>`<div class="hl"><span class="pill ${x.c}">${x.c==="cz"?"ČR":"USA"}</span><span class="d">${x.d.getDate()}. ${x.d.getMonth()+1}.</span><span class="n" title="${esc(x.n)}">${esc(x.n)}</span><span class="w">${x.i===1?"zítra":"za "+x.i+" d."}</span></div>`).join("") : '<div class="hl"><span class="n" style="color:var(--muted)">Žádné svátky v příštích 14 dnech</span></div>');
   renderChips();
 }
 
@@ -640,7 +666,7 @@ function wxRender(){
       <div class="sub">PM2.5: ${ac.pm2_5!=null?ac.pm2_5.toFixed(0):"—"} µg/m³ · PM10: ${ac.pm10!=null?ac.pm10.toFixed(0):"—"} µg/m³</div></div>
     <div class="box sunrow">
      <div class="sm"><em>${m.icon}</em><span>${m.name}<small>osvětleno ${m.ill} %</small></span></div>
-     <div class="sm"><em>☀️</em><span>Východ <b>${dl.sunrise[0].slice(11,16)}</b><br>Západ <b>${dl.sunset[0].slice(11,16)}</b></span></div>
+     <div class="sm"><em>☀️</em><span class="st"><span>Východ</span><b>${dl.sunrise[0].slice(11,16)}</b><span>Západ</span><b>${dl.sunset[0].slice(11,16)}</b></span></div>
    </div>
     </div>
    </div>
@@ -661,12 +687,40 @@ function buildTickers(){
   [...g.children].forEach((card,i)=>{
     const s = document.createElement("script");
     s.src = "https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js"; s.async = true;
-    s.text = JSON.stringify({symbol:TICKERS[i][1], width:"100%", height:"100%", locale:"cs", dateRange:TICKERS[i][2]||"1D",
+    s.text = JSON.stringify({symbol:TICKERS[i][1], width:"100%", height:"100%", locale:"cs", dateRange:TICKERS[i][2]||"12M",
       colorTheme:"dark", isTransparent:true, autosize:true, largeChartUrl:""});
     card.firstChild.appendChild(s);
   });
 }
 function tvLayout(){ const s = Math.min(4, geom().C); $("tvGrid").style.gridTemplateColumns = `repeat(${s},1fr)`; }
+
+/* ==================== OTEVÍRACÍ DOBA BUREZ ==================== */
+const MARKETS = [
+  {name:"US markets",   tz:"America/New_York", o:[9,30], c:[16,0]},
+  {name:"EU markets",   tz:"Europe/Berlin",    o:[9,0],  c:[17,30]},
+  {name:"ASIA markets", tz:"Asia/Tokyo",       o:[9,0],  c:[15,30], br:[[11,30],[12,30]]},
+];
+function mkState(m, now=new Date()){
+  const f = new Intl.DateTimeFormat("en-US",{timeZone:m.tz,weekday:"short",hour:"numeric",minute:"numeric",second:"numeric",hourCycle:"h23"}).formatToParts(now);
+  const g = t=>f.find(x=>x.type===t).value, wd = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(g("weekday"));
+  const cur = (+g("hour"))*3600 + (+g("minute"))*60 + (+g("second")), o = m.o[0]*3600+m.o[1]*60, c = m.c[0]*3600+m.c[1]*60;
+  const work = wd>=1 && wd<=5;
+  if(m.br && work){ const b0=m.br[0][0]*3600+m.br[0][1]*60, b1=m.br[1][0]*3600+m.br[1][1]*60;
+    if(cur>=o && cur<b0) return {open:true, sec:b0-cur};
+    if(cur>=b0 && cur<b1) return {open:false, sec:b1-cur}; }
+  if(work && cur>=o && cur<c) return {open:true, sec:c-cur};
+  let days = 0, d = wd;                           // kolik dní do dalšího obchodního dne
+  if(work && cur<o) days = 0; else { do{ days++; d=(d+1)%7; }while(d===0||d===6); }
+  return {open:false, sec: days*86400 + o - cur};
+}
+function fmtLeft(sec){
+  const d = Math.floor(sec/86400), h = Math.floor(sec%86400/3600), m = Math.floor(sec%3600/60);
+  return d>0 ? `${d}d ${h}h ${m}m` : `${h}h ${pad(m)}m`;
+}
+function renderMk(){
+  $("mk").innerHTML = MARKETS.map(m=>{ const st = mkState(m);
+    return `<div class="mkb ${st.open?"open":"closed"}" title="Nezohledňuje státní svátky burz"><b>● ${m.name}</b><span>${st.open?"closes in":"opens in"} ${fmtLeft(st.sec)}</span></div>`; }).join("");
+}
 
 /* ==================== ZPRÁVY (RSS) ==================== */
 const PROXIES = [u=>"https://api.allorigins.win/raw?url="+encodeURIComponent(u), u=>"https://corsproxy.io/?"+encodeURIComponent(u)];
@@ -725,36 +779,118 @@ async function flashAll(){
   const items = all.map(x=>`${x.src}: ${x.t}`);
   if(!items.length) items.push("Bleskovky: zdroje se nepodařilo načíst");
   $("rollText").innerHTML = items.map(t=>`<span>${esc(t)}</span>`).join("");
-  $("rollText").style.setProperty("--dur", Math.max(40, items.join("").length*0.22)+"s");
+  $("rollText").style.setProperty("--dur", Math.max(25, items.join("").length*0.1)+"s");
 }
 
-/* ==================== DATOVÉ SOUBORY (data/*.json na GitHubu) ==================== */
-async function loadJson(name){
-  try{ const r = await fetch(`data/${name}.json`,{cache:"no-cache"}); if(!r.ok) throw 0; fails.delete("data/"+name); return await r.json(); }
-  catch(e){ fails.add("data/"+name); return null; }
+/* ==================== FEAR & GREED (CNN) ==================== */
+async function fetchJsonAny(url){
+  const tries = [u=>u, ...PROXIES];
+  for(const t of tries){ try{ const r = await fetch(t(url)); if(r.ok){ const j = await r.json(); if(j) return j; } }catch(e){} }
+  throw new Error("fetch");
 }
-function pickByDate(obj){                      // dnešní záznam; když chybí, cyklicky vezme některý z existujících
-  if(!obj) return null; const k = ymd(new Date()); if(obj[k]!==undefined) return obj[k];
-  const keys = Object.keys(obj).sort(); if(!keys.length) return null;
-  return obj[keys[Math.floor(Date.now()/864e5) % keys.length]];
+const FNG_ZONES = [[0,25,"#ff5d6c","Extreme Fear"],[25,45,"#ff9a4c","Fear"],[45,55,"#9aa4b2","Neutral"],[55,75,"#9bd84c","Greed"],[75,100,"#4cd07d","Extreme Greed"]];
+const fngCol = v => (FNG_ZONES.find(z=>v<z[1])||FNG_ZONES[4])[2];
+const fngLbl = v => (FNG_ZONES.find(z=>v<z[1])||FNG_ZONES[4])[3];
+function arc(a0,a1,r,cx=100,cy=100){      // úhly 0–180 (zleva doprava)
+  const P = a=>[cx - r*Math.cos(a*Math.PI/180), cy - r*Math.sin(a*Math.PI/180)];
+  const [x0,y0]=P(a0),[x1,y1]=P(a1); return `M${x0.toFixed(1)} ${y0.toFixed(1)} A${r} ${r} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`;
 }
-const LANGS = [{id:"de",label:"Němčina"},{id:"en",label:"Angličtina"}];
-const wordsData = {}; let lTab = store.get("hp.ltab") || "de";
-function wordsRender(){
-  tabs($("lTabs"), LANGS, lTab, v=>{ lTab=v; store.set("hp.ltab",v); wordsRender(); });
-  const arr = pickByDate(wordsData[lTab]);
-  $("wordsBody").innerHTML = arr ? arr.map(w=>`<div class="word"><b>${esc(w.w)}</b><span class="cz">${esc(w.cz)}</span><p>${esc(w.ex)}</p></div>`).join("")
-    : '<span class="err">Chybí soubor data/words-'+lTab+'.json</span>';
+function fngRender(d){
+  const el = $("fngBody");
+  if(!d){ el.innerHTML = '<div class="err">Index se nepodařilo načíst (CNN blokuje některé přístupy). Zkus později.</div>'; return; }
+  const fg = d.fear_and_greed, v = Math.round(fg.score), ang = v*1.8;
+  const hist = (d.fear_and_greed_historical && d.fear_and_greed_historical.data || []).slice(-250);
+  let spark = "";
+  if(hist.length>5){
+    const W=300,H=60, xs = hist.map((_,i)=>i/(hist.length-1)*W), pts = hist.map((h,i)=>`${xs[i].toFixed(1)},${(H-h.y/100*H).toFixed(1)}`).join(" ");
+    spark = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" class="spark">${[25,45,55,75].map(z=>`<line x1="0" x2="${W}" y1="${H-z/100*H}" y2="${H-z/100*H}" stroke="#ffffff10"/>`).join("")}<polyline points="${pts}" fill="none" stroke="${fngCol(v)}" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>`;
+  }
+  const rows = [["Včera",fg.previous_close],["Před týdnem",fg.previous_1_week],["Před měsícem",fg.previous_1_month],["Před rokem",fg.previous_1_year]]
+    .map(r=>`<div><span>${r[0]}</span><b style="color:${fngCol(r[1])}">${Math.round(r[1])}</b><em>${fngLbl(r[1])}</em></div>`).join("");
+  el.innerHTML = `<div class="fng">
+    <div class="gauge"><svg viewBox="0 0 200 118">
+      ${FNG_ZONES.map(z=>`<path d="${arc(z[0]*1.8+.6,z[1]*1.8-.6,80)}" fill="none" stroke="${z[2]}" stroke-width="13" opacity=".85"/>`).join("")}
+      <g transform="rotate(${ang-90} 100 100)"><path d="M100 100 L97 34 L100 26 L103 34 Z" fill="#eef1f5"/></g><circle cx="100" cy="100" r="6" fill="#eef1f5"/>
+      <text x="100" y="92" text-anchor="middle" font-size="1" fill="none"></text></svg>
+      <div class="gv" style="color:${fngCol(v)}">${v}</div><div class="gl" style="color:${fngCol(v)}">${fngLbl(v)}</div></div>
+    <div class="fprev">${rows}</div></div>
+    <div class="fspark">${spark}<small>posledních ~12 měsíců</small></div>`;
 }
-async function dataAll(){
-  const [q,qq,de,en] = await Promise.all(["quotes","questions","words-de","words-en"].map(loadJson));
-  const qv = pickByDate(q), qs = pickByDate(qq);
-  $("quoteBody").innerHTML = qv ? `„${esc(qv.text)}“<small>— ${esc(qv.author)}</small>` : '<span class="err">Chybí data/quotes.json</span>';
-  $("questionBody").innerHTML = qs ? esc(qs) : '<span class="err">Chybí data/questions.json</span>';
-  wordsData.de = de; wordsData.en = en; wordsRender();
+let fngData = store.get("hp.fng") || null;
+async function fngAll(){
+  try{ const j = await fetchJsonAny("https://production.dataviz.cnn.io/index/fearandgreed/graphdata"); if(!j.fear_and_greed) throw 0; fngData = j; fails.delete("Fear&Greed");
+    store.set("hp.fng", {fear_and_greed:j.fear_and_greed, fear_and_greed_historical:{data:(j.fear_and_greed_historical?.data||[]).slice(-260)}}); }
+  catch(e){ if(!fngData) fails.add("Fear&Greed"); }
+  fngRender(fngData);
 }
 
-/* ==================== SYSTÉM (patička) ==================== */
+/* ==================== CENY ENERGIÍ (datové rozhraní data.kurzy.cz, licence CC BY 4.0) ==================== */
+const KZ = (id,mena)=>`https://data.kurzy.cz/json/komodity/id[${id}]den[30]mena[${mena}]cb[CB].js`;
+const ENERGY = [
+  {key:"benzin", url:KZ("benzin-cz","czk")},
+  {key:"nafta",  url:KZ("nafta-cz","czk")},
+  {key:"el",     url:KZ("elektrina","eur")},
+];
+function jsonp(url){
+  return new Promise((ok,fail)=>{
+    const cb = "kz"+Math.random().toString(36).slice(2), sc = document.createElement("script");
+    const done = ()=>{ clearTimeout(t); delete window[cb]; sc.remove(); };
+    const t = setTimeout(()=>{ done(); fail(new Error("timeout")); }, 15000);
+    window[cb] = d=>{ done(); ok(d); };
+    sc.onerror = ()=>{ done(); fail(new Error("load")); };
+    sc.src = url.replace("CB",cb); document.head.appendChild(sc);
+  });
+}
+function toDate(x){
+  if(typeof x==="number") return x>1e11 ? x : x>1e9 ? x*1000 : x>20000000 && x<21000000 ? toDate(String(x)) : NaN;
+  const t = String(x); let m;
+  if((m=t.match(/^(\d{4})-?(\d{2})-?(\d{2})/))) return Date.UTC(+m[1],m[2]-1,+m[3]);
+  if((m=t.match(/^(\d{1,2})\.\s?(\d{1,2})\.\s?(\d{4})/))) return Date.UTC(+m[3],m[2]-1,+m[1]);
+  return NaN;
+}
+const toNum = v => typeof v==="number" ? v : parseFloat(String(v).replace(/\s/g,"").replace(",","."));
+function series(node, out=[]){             // najde dvojice (datum, cena) v libovolně uspořádané odpovědi
+  if(!node || typeof node!=="object") return out;
+  if(Array.isArray(node) && node.length>=2 && typeof node[0]!=="object"){
+    const d = toDate(node[0]), v = toNum(node[1]); if(!isNaN(d) && !isNaN(v)){ out.push([d,v]); return out; }
+  }
+  const keys = Object.keys(node), dk = keys.find(k=>/^(den|datum|date|day)$/i.test(k)), vk = keys.find(k=>/^(kurz|cena|hodnota|value|price|close)$/i.test(k));
+  if(dk && vk){ const d = toDate(node[dk]), v = toNum(node[vk]); if(!isNaN(d) && !isNaN(v)){ out.push([d,v]); return out; } }
+  for(const k of keys){
+    const d = /^\d{4}-?\d{2}-?\d{2}$|^\d{1,2}\.\d{1,2}\.\d{4}$/.test(k) ? toDate(k) : NaN;
+    const x = node[k];
+    if(!isNaN(d)){ const v = x && typeof x==="object" ? toNum(x[Object.keys(x).find(n=>/kurz|cena|hodnota|value|price|close/i.test(n))]) : toNum(x); if(!isNaN(v)){ out.push([d,v]); continue; } }
+    series(x,out);
+  }
+  return out;
+}
+let energy = store.get("hp.energy.v2") || {t:0};
+function energyRender(){
+  const de = d => new Date(d).toLocaleDateString("cs-CZ",{day:"numeric",month:"numeric",timeZone:"UTC"});
+  const fmt = n => n.toFixed(2).replace(".",",");
+  const row = (key,title,sub,unit)=>{ const x = energy[key]; let val = "<b>—</b>";
+    if(x){ const c = x.ch; val = `<b>${fmt(x.v)} ${unit}</b>` + (c==null ? "" : `<em class="${c>0.004?"up":c<-0.004?"dn":""}">${c>0.004?"▲ +":c<-0.004?"▼ ":"■ "}${fmt(c)}</em>`); }
+    return `<div class="erow"><span>${title}<small>${sub}${x?" · "+de(x.d):""}</small></span><div>${val}</div></div>`; };
+  $("energyBody").innerHTML = row("benzin","⛽ Benzín","Natural 95, litr","Kč") + row("nafta","🛢️ Nafta","litr","Kč") + row("el","⚡ Elektřina","burza, MWh","€")
+    + `<div class="esrc">Zdroj: <a href="https://www.kurzy.cz/komodity/" target="_blank" rel="noopener">kurzy.cz</a></div>`;
+}
+async function energyAll(){
+  if(energy.t && Date.now()-energy.t < 6*3600e3){ energyRender(); return; }
+  let good = 0;
+  await Promise.all(ENERGY.map(async e=>{
+    try{
+      const list = series(await jsonp(e.url)).sort((a,b)=>a[0]-b[0]);
+      if(!list.length) return;
+      const last = list[list.length-1], prev = list.length>1 ? list[list.length-2] : null;
+      energy[e.key] = {d:last[0], v:last[1], ch: prev ? last[1]-prev[1] : null}; good++;
+    }catch(err){}
+  }));
+  if(good===ENERGY.length){ energy.t = Date.now(); }
+  good ? store.set("hp.energy.v2",energy) : null;
+  good || energy.benzin ? fails.delete("kurzy.cz") : fails.add("kurzy.cz");
+  energyRender();
+}
+
 let visits = null;
 async function countVisit(){                 // návštěva se započítá nejvýše jednou za den (na prohlížeč); ostatní načtení jen přečtou číslo
   const today = ymd(new Date()), counted = store.get("hp.visitday") === today, base = `https://abacus.jasoncameron.dev/${counted?"get":"hit"}/${VISIT_KEY}`;
@@ -774,7 +910,7 @@ function renderSys(){
 
 /* ==================== SYNCHRONIZACE A START ==================== */
 async function refreshAll(){
-  await Promise.allSettled([weatherAll(), newsAll(), dataAll()]);
+  await Promise.allSettled([weatherAll(), newsAll(), fngAll(), energyAll()]);
   lastSync = Date.now(); renderChips();
 }
 function signature(){
@@ -785,7 +921,7 @@ fit(); setupDrag(); order = loadOrder(); paint(order);
 requestAnimationFrame(()=>requestAnimationFrame(()=>document.body.classList.add("ready")));
 buildTickers(); tvLayout(); signature();
 tick(); setInterval(tick,1000);
-renderNames(); renderSys(); countVisit(); setInterval(renderSys,5000); setInterval(renderChips,30000);
+renderNames(); renderSys(); countVisit(); renderMk(); setInterval(renderMk,15000); setInterval(renderSys,5000); setInterval(renderChips,30000);
 addEventListener("online",renderChips); addEventListener("offline",renderChips);
 resetCal();
 (async ()=>{ const t = new Date();
@@ -804,7 +940,7 @@ flashAll(); setInterval(flashAll, FLASH_REFRESH_MIN*60*1000);
 let lastDay = new Date().toDateString();            // o půlnoci přepnout na nový den
 setInterval(async ()=>{
   const n = new Date().toDateString(); if(n===lastDay) return; lastDay = n;
-  await loadCz(new Date(),60); renderNames(); resetCal(); dataAll();
+  await loadCz(new Date(),60); renderNames(); resetCal();
 },60000);
 </script>
 </body>
